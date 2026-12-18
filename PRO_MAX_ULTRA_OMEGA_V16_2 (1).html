@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRO MAX ULTRA OMEGA V16.2</title>
+<style>
+:root{--bg:#080b12;--card:#121925;--border:#253247;--cyan:#00e5ff;--purple:#a855f7;--green:#10b981;--red:#ef4444;--yellow:#f59e0b;--text:#e5edf7;--muted:#91a2b8}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Segoe UI,Roboto,monospace}
+body{background:var(--bg);color:var(--text);padding:12px}
+header,.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-left:4px solid var(--cyan)}
+h1{font-size:1rem;color:var(--cyan)}.sub{font-size:.72rem;color:var(--muted);margin-top:5px}
+.badge{font-size:.7rem;padding:5px 8px;border:1px solid var(--cyan);border-radius:5px;color:var(--cyan)}
+.tabs,.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button{cursor:pointer;border:0;border-radius:6px;padding:10px;font-weight:700;font-size:.78rem}
+.tab{flex:1;background:var(--card);border:1px solid var(--border);color:var(--muted)}.tab.active{background:var(--cyan);color:#001018}
+.primary{background:var(--cyan);color:#001018}.purplebtn{background:var(--purple);color:white}.secondary{background:#243247;color:var(--text);border:1px solid var(--border)}.danger{background:#3a1820;color:#ff8790;border:1px solid var(--red)}
+.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+h2{font-size:.82rem;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--border);padding-bottom:7px;margin-bottom:10px}
+label{display:block;color:var(--muted);font-size:.73rem;margin:8px 0 4px}
+input,select,textarea{width:100%;background:#080d14;color:var(--text);border:1px solid var(--border);padding:9px;border-radius:6px;font-size:.85rem}
+textarea{min-height:120px;resize:vertical}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:#080d14;border:1px solid var(--border);padding:10px;border-radius:7px}
+.stat small{display:block;color:var(--muted);font-size:.68rem}.stat strong{display:block;font-size:1.05rem;margin-top:4px;overflow-wrap:anywhere}
+.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.purple{color:#c084fc}
+canvas{width:100%;height:220px;background:#080d14;border:1px solid var(--border);border-radius:7px;display:block}
+.pills{display:flex;gap:5px;flex-wrap:wrap;max-height:130px;overflow:auto;margin-top:8px}
+.pill{font-size:.72rem;padding:4px 7px;border-radius:5px;background:#1d2a3b;border:1px solid #334155}
+.log{height:125px;overflow:auto;background:#080d14;border:1px solid var(--border);padding:9px;border-radius:7px;font-size:.72rem;color:var(--muted);line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:.78rem;margin-top:8px}td,th{text-align:left;padding:7px;border-bottom:1px solid var(--border)}th{color:var(--muted)}
+.note{font-size:.72rem;color:var(--muted);line-height:1.5;margin-top:10px}.footer{text-align:center;color:var(--muted);font-size:.68rem;margin:14px}
+</style>
+</head>
+<body>
+<header><div><h1>PRO MAX ULTRA OMEGA V16.2</h1><div class="sub">Simulador Monte Carlo • Analisador Estatístico Universal • Offline</div></div><span class="badge">MOTOR LOCAL</span></header>
+<div class="tabs"><button class="tab active" id="tSim" onclick="tab('sim')">1. Simulador & Banca</button><button class="tab" id="tAna" onclick="tab('ana')">2. Analisador Universal</button></div>
+
+<section class="view active" id="sim">
+<div class="grid">
+<div class="card"><h2>Configuração de simulação</h2>
+<label>Modelo matemático</label><select id="mode"><option value="roulette">Roleta Europeia — aposta em vermelho/preto (18/37)</option><option value="crash">Crash alvo 2x — modelo aproximado 49,5%</option><option value="coin">Cara ou coroa — 50%</option><option value="custom">Evento personalizado — probabilidade informada</option></select>
+<label>Estratégia</label><select id="strategy"><option value="flat">Entrada fixa</option><option value="martingale">Martingale (dobra após perda)</option><option value="fibonacci">Fibonacci</option><option value="soros">Soros (reinveste lucro anterior)</option></select>
+<div class="grid"><div><label>Banca inicial R$</label><input id="bank0" type="number" value="1000" min="0"></div><div><label>Entrada base R$</label><input id="bet0" type="number" value="10" min=".01"></div><div><label>Stop win R$ de lucro</label><input id="sw" type="number" value="200" min="0"></div><div><label>Stop loss R$ de perda</label><input id="sl" type="number" value="200" min="0"></div></div>
+<label>Probabilidade de acerto personalizada (%)</label><input id="customP" type="number" value="50" min="0" max="100">
+<label>Rodadas por lote (1–100.000)</label><input id="rounds" type="number" value="1000" min="1" max="100000">
+<div class="buttons"><button class="secondary" onclick="step()">+1 rodada</button><button class="primary" onclick="batch()">Simular lote</button><button class="danger" onclick="resetSim()">Resetar</button></div>
+<p class="note">Simulação didática baseada em probabilidades configuradas. Não acessa jogos reais nem prevê resultados futuros.</p></div>
+<div class="card"><h2>Telemetria da banca</h2><div class="stats">
+<div class="stat"><small>Banca atual</small><strong id="sBank">R$ 1.000,00</strong></div><div class="stat"><small>Lucro / prejuízo</small><strong id="sProfit">R$ 0,00</strong></div><div class="stat"><small>Rodadas</small><strong id="sRounds">0</strong></div><div class="stat"><small>Taxa de acerto</small><strong id="sRate">0,00%</strong></div><div class="stat"><small>Maior sequência de perdas</small><strong id="sStreak" class="red">0</strong></div><div class="stat"><small>Drawdown máximo</small><strong id="sDD" class="yellow">R$ 0,00</strong></div><div class="stat"><small>Vitórias</small><strong id="sWins" class="green">0</strong></div><div class="stat"><small>Derrotas</small><strong id="sLoss" class="red">0</strong></div></div>
+<label>Últimas 60 rodadas</label><div id="simPills" class="pills"></div></div></div>
+<div class="card"><h2>Curva de banca</h2><canvas id="equity"></canvas><label>Registro de eventos</label><div id="log" class="log">V16.2 iniciado. Configure os parâmetros e simule.</div></div>
+</section>
+
+<section class="view" id="ana">
+<div class="grid">
+<div class="card"><h2 class="purple">Entrada e identificação dos dados</h2>
+<label>Nome do jogo ou fonte dos dados</label><input id="gname" value="Jogo analisado" placeholder="Aviator, Mines, Bac Bo, roleta...">
+<label>Tipo de dado</label><select id="dtype"><option value="numbers">Números / multiplicadores</option><option value="binary">Dois resultados (ex.: ganhou/perdeu)</option><option value="colors">Categorias / cores / símbolos</option></select>
+<label>Resultados anteriores (separados por espaço, vírgula ou quebra de linha)</label><textarea id="data" placeholder="Exemplo: 1.20, 2.05, 1.00, 5.40, 1.35, 8.10"></textarea>
+<div class="buttons"><button class="purplebtn" onclick="analyze()">ANALISAR DADOS</button><button class="secondary" onclick="sample()">Carregar exemplo</button><button class="danger" onclick="clearAna()">Limpar</button></div>
+<p class="note">Insira resultados que você já possui. O analisador calcula estatísticas descritivas; sequências e frequências passadas não garantem o próximo resultado.</p></div>
+<div class="card"><h2>Resumo estatístico</h2><div class="stats">
+<div class="stat"><small>Quantidade de dados</small><strong id="aN">—</strong></div><div class="stat"><small>Média</small><strong id="aMean">—</strong></div><div class="stat"><small>Mediana</small><strong id="aMed">—</strong></div><div class="stat"><small>Desvio padrão</small><strong id="aSd">—</strong></div><div class="stat"><small>Mínimo</small><strong id="aMin">—</strong></div><div class="stat"><small>Máximo</small><strong id="aMax">—</strong></div><div class="stat"><small>Últimos 10 — média</small><strong id="aRecent">—</strong></div><div class="stat"><small>Sequência atual igual</small><strong id="aRun">—</strong></div></div>
+<label>Leitura matemática</label><div id="insight" class="log">Aguardando dados para análise.</div></div></div>
+<div class="card"><h2>Distribuição / frequência dos resultados</h2><canvas id="freq"></canvas><div id="freqTable"></div><label>Histórico inserido</label><div id="anaPills" class="pills"></div></div>
+<div class="card"><h2>Simulação Monte Carlo do modelo</h2><label>Probabilidade estimada por você (%) — não é previsão</label><input id="mcP" type="number" value="50" min="0" max="100"><label>Quantidade de cenários</label><input id="mcN" type="number" value="10000" min="100" max="100000">
+<div class="buttons"><button class="primary" onclick="monteCarlo()">Rodar Monte Carlo</button></div><div class="stats"><div class="stat"><small>Frequência simulada de sucesso</small><strong id="mcRate">—</strong></div><div class="stat"><small>Margem de variação aproximada (95%)</small><strong id="mcMargin">—</strong></div></div><p class="note" id="mcNote">Monte Carlo gera cenários aleatórios usando a probabilidade informada. Não representa acesso ao jogo nem sinal de aposta.</p></div>
+</section>
+<div class="footer">PRO MAX ULTRA OMEGA V16.2 • Ferramenta estatística offline • Jogo responsável</div>
+<script>
+let S={bank:1000,start:1000,bet:10,rounds:0,wins:0,losses:0,lossStreak:0,maxLoss:0,peak:1000,dd:0,profit:0,history:[],equity:[1000],fib:[1,1],fibI:0,lastProfit:0,stop:false};
+const money=n=>'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function tab(which){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById(which).classList.add('active');document.getElementById(which==='sim'?'tSim':'tAna').classList.add('active');setTimeout(()=>{drawEquity();drawFreq(lastNums,lastCats)},50)}
+function logMsg(t){let l=document.getElementById('log');l.innerHTML=t+'<br>'+l.innerHTML}
+function probability(){let m=document.getElementById('mode').value;return m==='roulette'?18/37:m==='crash'?.495:m==='coin'?.5:Math.max(0,Math.min(100,+document.getElementById('customP').value||0))/100}
+function nextBet(){let b=+document.getElementById('bet0').value||1;let st=document.getElementById('strategy').value;if(st==='martingale')b*=Math.pow(2,Math.min(S.lossStreak,12));if(st==='fibonacci')b*=S.fib[Math.min(S.fibI,S.fib.length-1)]||1;if(st==='soros'&&S.lastProfit>0)b+=S.lastProfit;return Math.max(.01,Math.min(b,S.bank))}
+function one(){if(S.stop||S.bank<=0)return false;let p=probability(),bet=nextBet();if(bet>S.bank)bet=S.bank;let win=Math.random()<p;S.rounds++;if(win){let payout=document.getElementById('mode').value==='roulette'?bet*(18/19):bet;S.bank+=payout;S.wins++;S.lossStreak=0;S.fibI=Math.max(0,S.fibI-2);S.lastProfit=payout}else{S.bank-=bet;S.losses++;S.lossStreak++;S.maxLoss=Math.max(S.maxLoss,S.lossStreak);S.fibI=Math.min(S.fibI+1,S.fib.length-1);S.lastProfit=0}S.profit=S.bank-S.start;S.peak=Math.max(S.peak,S.bank);S.dd=Math.max(S.dd,S.peak-S.bank);S.history.push(win);if(S.history.length>60)S.history.shift();S.equity.push(S.bank);let sw=+document.getElementById('sw').value||0,sl=+document.getElementById('sl').value||0;if(S.profit>=sw&&sw>0){S.stop=true;logMsg('STOP WIN atingido. Simulação pausada.')}if(S.profit<=-sl&&sl>0){S.stop=true;logMsg('STOP LOSS atingido. Simulação pausada.')}renderSim();return true}
+function step(){if(!one())logMsg('Simulação pausada ou banca zerada.')}
+function batch(){let n=Math.max(1,Math.min(100000,+document.getElementById('rounds').value||1));for(let i=0;i<n&&!S.stop&&S.bank>0;i++)one();logMsg('Lote concluído: '+n+' rodadas solicitadas.')}
+function resetSim(){S={bank:+document.getElementById('bank0').value||1000,start:+document.getElementById('bank0').value||1000,bet:+document.getElementById('bet0').value||10,rounds:0,wins:0,losses:0,lossStreak:0,maxLoss:0,peak:+document.getElementById('bank0').value||1000,dd:0,profit:0,history:[],equity:[+document.getElementById('bank0').value||1000],fib:[1,1,2,3,5,8,13,21,34,55,89,144],fibI:0,lastProfit:0,stop:false};renderSim();logMsg('Simulação reiniciada.')}
+function renderSim(){let put=(id,v)=>document.getElementById(id).textContent=v;put('sBank',money(S.bank));put('sProfit',money(S.profit));put('sRounds',S.rounds);put('sRate',(S.rounds?100*S.wins/S.rounds:0).toFixed(2)+'%');put('sStreak',S.maxLoss);put('sDD',money(S.dd));put('sWins',S.wins);put('sLoss',S.losses);document.getElementById('simPills').innerHTML=S.history.slice().reverse().map(x=>`<span class="pill" style="color:${x?'#10b981':'#ef4444'}">${x?'GANHOU':'PERDEU'}</span>`).join('');drawEquity()}
+function canvasCtx(id){let c=document.getElementById(id),r=c.getBoundingClientRect();c.width=Math.max(300,r.width*devicePixelRatio);c.height=220*devicePixelRatio;let x=c.getContext('2d');x.scale(devicePixelRatio,devicePixelRatio);return [x,r.width,220]}
+function drawEquity(){let [c,w,h]=canvasCtx('equity');c.clearRect(0,0,w,h);let a=S.equity;if(a.length<2){c.fillStyle='#91a2b8';c.fillText('Execute a simulação para ver a curva',15,25);return}let min=Math.min(...a),max=Math.max(...a);if(max===min)max=min+1;c.strokeStyle='#00e5ff';c.lineWidth=2;c.beginPath();a.forEach((v,i)=>{let x=8+i/(a.length-1)*(w-16),y=h-10-(v-min)/(max-min)*(h-25);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.fillStyle='#91a2b8';c.fillText('Mín: '+money(min)+'  Máx: '+money(max),10,14)}
+let lastNums=[],lastCats=[];
+function parseData(){let raw=document.getElementById('data').value.trim();if(!raw)return [];return raw.split(/[\s,;|]+/).filter(Boolean).map(x=>x.replace(',','.')).map(x=>Number(x)).filter(x=>Number.isFinite(x))}
+function analyze(){let type=document.getElementById('dtype').value,raw=document.getElementById('data').value.trim();if(!raw){document.getElementById('insight').textContent='Digite ou cole resultados anteriores para iniciar.';return}let tokens=raw.split(/[\s,;|]+/).filter(Boolean);let nums=tokens.map(x=>Number(x.replace(',','.'))).filter(Number.isFinite);let cats=tokens.map(x=>x.toLowerCase());let n=type==='numbers'?nums.length:cats.length;if(!n){alert('Não encontrei dados válidos.');return}lastNums=nums;lastCats=cats;let mean=nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:0,sorted=[...nums].sort((a,b)=>a-b),med=nums.length?(sorted.length%2?sorted[(sorted.length-1)/2]:(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2:0,sd=nums.length?Math.sqrt(nums.reduce((s,x)=>s+(x-mean)**2,0)/nums.length):0;let recent=nums.slice(-10),rm=recent.length?recent.reduce((a,b)=>a+b,0)/recent.length:0;let run=1;for(let i=cats.length-1;i>0&&cats[i]===cats[i-1];i--)run++;let f={};cats.forEach(x=>f[x]=(f[x]||0)+1);let top=Object.entries(f).sort((a,b)=>b[1]-a[1])[0];let put=(id,v)=>document.getElementById(id).textContent=v;put('aN',n);put('aMean',nums.length?mean.toFixed(4):'—');put('aMed',nums.length?med.toFixed(4):'—');put('aSd',nums.length?sd.toFixed(4):'—');put('aMin',nums.length?Math.min(...nums).toFixed(4):'—');put('aMax',nums.length?Math.max(...nums).toFixed(4):'—');put('aRecent',nums.length?rm.toFixed(4):'—');put('aRun',run+' ('+cats[cats.length-1]+')');document.getElementById('insight').textContent=`Dados: ${n}. Categoria mais frequente: ${top[0]} (${top[1]} ocorrências, ${(top[1]/n*100).toFixed(1)}%). ${nums.length?'Média recente '+rm.toFixed(3)+'; média total '+mean.toFixed(3)+'.':''} A sequência observada é descritiva e não indica o próximo resultado.`;document.getElementById('freqTable').innerHTML='<table><tr><th>Resultado/categoria</th><th>Frequência</th><th>%</th></tr>'+Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td><td>${(100*v/n).toFixed(2)}%</td></tr>`).join('')+'</table>';document.getElementById('anaPills').innerHTML=tokens.slice(-80).reverse().map(x=>`<span class="pill">${x}</span>`).join('');drawFreq(nums,cats)}
+function drawFreq(nums,cats){let [c,w,h]=canvasCtx('freq');c.clearRect(0,0,w,h);let f={};cats.forEach(x=>f[x]=(f[x]||0)+1);let entries=Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,24);if(!entries.length){c.fillStyle='#91a2b8';c.fillText('Insira dados e clique em analisar',15,25);return}let max=Math.max(...entries.map(x=>x[1])),bw=(w-30)/entries.length;c.font='10px monospace';entries.forEach(([k,v],i)=>{let bh=(h-35)*v/max,x=15+i*bw;c.fillStyle='#a855f7';c.fillRect(x,h-20-bh,bw-3,bh);c.fillStyle='#e5edf7';c.fillText(String(k).slice(0,7),x,h-5);c.fillText(v,x,h-24-bh)})}
+function sample(){document.getElementById('data').value='1.20, 1.45, 2.10, 1.03, 4.80, 1.22, 1.01, 3.50, 1.70, 2.05, 1.10, 8.40, 1.25, 1.80, 1.02, 2.30, 1.40, 5.10, 1.15, 1.01';analyze()}
+function clearAna(){document.getElementById('data').value='';lastNums=[];lastCats=[];['aN','aMean','aMed','aSd','aMin','aMax','aRecent','aRun'].forEach(x=>document.getElementById(x).textContent='—');document.getElementById('insight').textContent='Aguardando dados para análise.';document.getElementById('freqTable').innerHTML='';document.getElementById('anaPills').innerHTML='';drawFreq([],[])}
+function monteCarlo(){let p=Math.max(0,Math.min(100,+document.getElementById('mcP').value||0))/100,n=Math.max(100,Math.min(100000,+document.getElementById('mcN').value||10000)),wins=0;for(let i=0;i<n;i++)if(Math.random()<p)wins++;let rate=wins/n,margin=1.96*Math.sqrt(p*(1-p)/n)*100;document.getElementById('mcRate').textContent=(rate*100).toFixed(2)+'%';document.getElementById('mcMargin').textContent='±'+margin.toFixed(2)+' pontos percentuais';document.getElementById('mcNote').textContent=`Foram simulados ${n.toLocaleString('pt-BR')} eventos independentes com chance configurada de ${(p*100).toFixed(2)}%. Resultado aleatório de demonstração, não previsão.`}
+window.addEventListener('resize',()=>{drawEquity();drawFreq(lastNums,lastCats)});resetSim();drawFreq([],[]);
+</script>
+</body></html>
